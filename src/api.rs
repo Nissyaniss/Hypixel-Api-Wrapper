@@ -1,0 +1,141 @@
+use std::{borrow::Borrow, time::Duration};
+
+use reqwest::{Response, Url};
+use tokio::time::sleep;
+
+use crate::{
+    ErrorResponse,
+    error::Error,
+    skyblock::{SkyblockPlayer, SkyblockProfilesData},
+};
+
+/// Base API
+#[derive(Debug)]
+pub struct HypixelAPI {
+    token: String,
+}
+
+const BASE_URL: &str = "https://api.hypixel.net";
+
+impl HypixelAPI {
+    /// New instance of [`HypixelAPI`] \
+    /// DOES NOT CHECK IF THE TOKEN IS CORRECT, YOU WILL KNOW WHEN DOING YOUR FIRST API CALL
+    #[must_use]
+    pub fn new(token: &impl ToString) -> Self {
+        Self {
+            token: token.to_string(),
+        }
+    }
+
+    /// Call get `path` on `BASE_URL` (default: <https://api.hypixel.net>) with `params` as parameters. \
+    /// It will try to do the call 6 times in total (1 first try, 5 retries) if the api returns 429, it will retry every minute. \
+    /// If any other code is returned, will return an `Err`
+    ///
+    /// # Errors
+    ///
+    /// Will return `Err` if api call takes more than 5 tries with error 429 or if response return any status other than 200 \
+    /// Will also return `Err` if the `url` (`path` + `params`) is not parsed correctly.
+    pub async fn call_get_api<I, K, V>(
+        &self,
+        path: impl ToString,
+        params: I,
+    ) -> Result<Response, Error>
+    where
+        I: IntoIterator,
+        I::Item: Borrow<(K, V)>,
+        K: AsRef<str>,
+        V: AsRef<str>,
+    {
+        let mut path = path.to_string();
+
+        if !path.starts_with('/') {
+            path.insert(0, '/');
+        }
+
+        let url = Url::parse_with_params(&format!("{BASE_URL}{path}"), params)?;
+        let mut tries = 0;
+        let mut response = reqwest::Client::new()
+            .get(url.clone())
+            .header("API-Key", self.token.clone())
+            .send()
+            .await?;
+        let mut status = response.status().as_u16();
+
+        while status != 200 && tries != 5 {
+            if status != 429 && status != 500 {
+                let data: ErrorResponse = response.json().await?;
+
+                return Err(Error::Api {
+                    code: status,
+                    cause: data.cause,
+                });
+            } else if status == 500 {
+                return Err(Error::Api {
+                    code: status,
+                    cause: "Error 500 so no cause provided".to_string(),
+                });
+            }
+
+            response = reqwest::Client::new()
+                .get(url.clone())
+                .header("API-Key", self.token.clone())
+                .send()
+                .await?;
+
+            status = response.status().as_u16();
+            tries += 1;
+            sleep(Duration::from_mins(1)).await;
+        }
+
+        if tries == 5 && status == 429 {
+            let data: ErrorResponse = response.json().await?;
+
+            Err(Error::Api {
+                code: status,
+                cause: data.cause,
+            })
+        } else {
+            Ok(response)
+        }
+    }
+
+    /// Gets an instance of [`SkyblockPlayer`]
+    ///
+    /// # Errors
+    ///
+    /// Will return `Err` if api call takes more than 5 tries with error 429 or if response return any status other than 200 \
+    /// Will also return `Err` if the `url` (`path` + `params`) is not parsed correctly.
+    pub async fn skyblock_player(
+        &self,
+        uuid: impl ToString,
+        profile_name: impl ToString,
+    ) -> Result<SkyblockPlayer, Error> {
+        let uuid = uuid.to_string();
+        let profile_name = profile_name.to_string();
+
+        let params = [("uuid", uuid.clone())];
+
+        let response = self.call_get_api("/v2/skyblock/profiles", params).await?;
+
+        let data: SkyblockProfilesData = response.json().await?;
+
+        let mut correct_profile = None;
+        for profile in data.profiles {
+            if profile.cute_name == profile_name {
+                correct_profile = Some(profile);
+                break;
+            }
+        }
+
+        let Some(correct_profile) = correct_profile else {
+            return Err(Error::NoProfile { uuid, profile_name });
+        };
+
+        let player = correct_profile.members.get(&uuid.replace('-', "")).cloned();
+
+        player.map_or_else(
+            || Err(Error::MissingProfilePlayer { uuid, profile_name }),
+            Ok,
+        )
+    }
+}
