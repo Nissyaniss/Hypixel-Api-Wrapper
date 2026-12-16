@@ -18,4 +18,4 @@ That's about it
 
 ## Documentation
 
-Check the docs.rs of the crate (i will put it here when the crate is on crates.io)
+You can refer to the [docs.rs](https://docs.rs/hypixel_api_wrapper/0.1.0/hypixel_api_wrapper/)
