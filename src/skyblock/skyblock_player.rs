@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, ops::Div};
 
 use jiff::{SignedDuration, Timestamp};
 use serde::Deserialize;
@@ -194,12 +194,15 @@ impl SkyblockPlayer {
             .get("quick_forge")
             .map_or(0.0, |value| value.as_f64().unwrap_or(0.0));
 
-        let time_multiplier = (1.0
-            - (quick_forge_level * 0.05)
+        let time_reduction_multiplier = if quick_forge_level == 0.0 {
+            1.0
+        } else {
+            1.0 - (quick_forge_level * 0.05)
                 .mul_add(10.0, quick_forge_level.mul_add(0.5, 10.0))
-                .div_euclid(100.0))
-        .min(30.0);
+                .min(30.0)
+                .div(100.0)
+        };
 
-        Ok(time.mul_f64(time_multiplier))
+        Ok(time.mul_f64(time_reduction_multiplier))
     }
 }
