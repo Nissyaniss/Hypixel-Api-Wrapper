@@ -8,7 +8,7 @@ use crate::{error::Error, skyblock::Item};
 /// A forge recipe
 #[derive(Debug, Deserialize)]
 pub struct ForgeRecipe {
-    // Duration in seconds
+    /// Duration in seconds
     pub duration: u32,
 
     /// Symbolizes data that i don't find useful to be named
