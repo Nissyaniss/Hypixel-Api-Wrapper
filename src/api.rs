@@ -63,6 +63,7 @@ impl HypixelAPI {
         let mut status = response.status().as_u16();
 
         while status != 200 && tries != 5 {
+            sleep(Duration::from_mins(1)).await;
             if status != 429 && status != 500 {
                 let data: ErrorResponse = response.json().await?;
 
