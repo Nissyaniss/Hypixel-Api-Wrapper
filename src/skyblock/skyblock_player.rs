@@ -27,7 +27,7 @@ pub struct SkyblockProfile {
     ///
     /// ```rust
     /// if player.cute_name == "lemon".to_string() {} // will never be true
-    /// if player.cute_name == "lemon".to_string() {} // will be true if cute_name == "Lemon"
+    /// if player.cute_name == "Lemon".to_string() {} // will be true if cute_name == "Lemon"
     /// ```
     pub cute_name: String,
 
@@ -137,7 +137,7 @@ impl SkyblockPlayer {
     ///
     /// # Errors
     ///
-    /// Return `Err` if [`SkyblockPlayer::forge`] is `None`
+    /// Return `Err` if [`SkyblockPlayer::client`] is `None`
     pub fn get_selected_mining_skill_tree(&self) -> Result<HashMap<String, Value>, Error> {
         let Some(skill_trees) = self.skill_tree.clone() else {
             return Err(Error::FieldMissing("forge".to_string()));
