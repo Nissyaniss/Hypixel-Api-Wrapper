@@ -1,6 +1,6 @@
 [package]
 name = "hypixel_api_wrapper"
-version = "0.1.1"
+version = "0.1.3"
 edition = "2024"
 description = "A simple Hypixel Public API wrapper. NOT FINISHED IF YOU WANT ANYTHING DO AN ISSUE OR A PR I WILL SEE"
 license = "GPL-3.0-or-later"
