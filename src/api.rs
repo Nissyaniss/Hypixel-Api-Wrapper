@@ -1,6 +1,6 @@
 use std::{borrow::Borrow, time::Duration};
 
-use reqwest::{Response, Url};
+use reqwest::{Client, Response, Url};
 use tokio::time::sleep;
 
 use crate::{
@@ -54,7 +54,8 @@ impl HypixelAPI {
 
         let url = Url::parse_with_params(&format!("{BASE_URL}{path}"), params)?;
         let mut tries = 0;
-        let mut response = reqwest::Client::new()
+        let client = Client::new();
+        let mut response = client
             .get(url.clone())
             .header("API-Key", self.token.clone())
             .send()
@@ -76,7 +77,7 @@ impl HypixelAPI {
                 });
             }
 
-            response = reqwest::Client::new()
+            response = client
                 .get(url.clone())
                 .header("API-Key", self.token.clone())
                 .send()
@@ -84,7 +85,6 @@ impl HypixelAPI {
 
             status = response.status().as_u16();
             tries += 1;
-            sleep(Duration::from_mins(1)).await;
         }
 
         if tries == 5 && status == 429 {
