@@ -197,10 +197,14 @@ impl SkyblockPlayer {
         let time_reduction_multiplier = if quick_forge_level == 0.0 {
             1.0
         } else {
-            1.0 - (quick_forge_level * 0.05)
-                .mul_add(10.0, quick_forge_level.mul_add(0.5, 10.0))
-                .min(30.0)
-                .div(100.0)
+            // (10.0 + quick_forge_level * 0.5 + (quick_forge_level * 0.05).floor() * 10.0).min(30)
+            let calc = f64::mul_add(
+                (quick_forge_level * 0.05).floor(),
+                10.0,
+                f64::mul_add(quick_forge_level, 0.5, 10.0),
+            )
+            .min(30.0);
+            1.0 - (calc / 100.0)
         };
 
         Ok(time.mul_f64(time_reduction_multiplier))
