@@ -6,7 +6,7 @@ use serde_json::{Value, from_str};
 use crate::{error::Error, skyblock::Item};
 
 /// A forge recipe
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, PartialEq, Eq)]
 pub struct ForgeRecipe {
     /// Duration in seconds
     pub duration: u32,
@@ -16,7 +16,7 @@ pub struct ForgeRecipe {
     pub extra: Value,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, PartialEq, Eq)]
 pub struct ForgeItem {
     /// Name of the item i.e `REFINED_MITHRIL`
     #[serde(rename = "internalname")]

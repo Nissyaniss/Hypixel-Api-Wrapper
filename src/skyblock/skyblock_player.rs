@@ -37,7 +37,7 @@ pub struct SkyblockProfile {
 }
 
 /// A Skyblock player
-#[derive(Debug, Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone, Default, PartialEq, Eq)]
 pub struct SkyblockPlayer {
     /// [`SkyblockForgeInfo`] of the player
     pub forge: Option<SkyblockForgeInfo>,
@@ -51,7 +51,7 @@ pub struct SkyblockPlayer {
 }
 
 /// Information about a forge status of a player
-#[derive(Debug, Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone, Default, PartialEq, Eq)]
 pub struct SkyblockForgeInfo {
     /// All active forge processes of the player, refer to [`SkyblockForgeProcesses`]
     pub forge_processes: SkyblockForgeProcesses,
@@ -82,7 +82,7 @@ pub struct SkyblockForgeInfo {
 pub type SkyblockForgeProcesses = HashMap<String, HashMap<String, ForgeEntry>>;
 
 /// Data of all the skill trees of a player
-#[derive(Debug, Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone, Default, PartialEq, Eq)]
 pub struct SkyblockSkillTreeData {
     /// Different nodes of the skill trees:
     /// - `mining`
@@ -102,7 +102,7 @@ pub struct SkyblockSkillTreeData {
 }
 
 /// A forge entry
-#[derive(Debug, Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone, PartialEq, Eq, Default)]
 pub struct ForgeEntry {
     /// Type of the forge craft, i.e `REFINING`
     #[serde(rename = "type")]
