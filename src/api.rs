@@ -57,6 +57,7 @@ impl HypixelAPI {
         &self,
         path: impl ToString,
         params: I,
+        time_between_calls: Duration,
     ) -> Result<Response, Error>
     where
         I: IntoIterator,
@@ -71,7 +72,7 @@ impl HypixelAPI {
         }
 
         let url = Url::parse_with_params(&format!("{}{path}", self.url), params)?;
-        let mut tries = 0;
+        let mut tries = 1;
         let client = Client::new();
         let mut response = client
             .get(url.clone())
@@ -81,18 +82,17 @@ impl HypixelAPI {
         let mut status = response.status().as_u16();
 
         while status != 200 && tries != 5 {
-            sleep(Duration::from_mins(1)).await;
-            if status != 429 && status != 500 {
-                let data: ErrorResponse = response.json().await?;
-
+            sleep(time_between_calls).await;
+            let Ok(data) = response.json::<ErrorResponse>().await else {
+                return Err(Error::Api {
+                    code: status,
+                    cause: format!("Error {status}, no cause provided"),
+                });
+            };
+            if status != 429 {
                 return Err(Error::Api {
                     code: status,
                     cause: data.cause,
-                });
-            } else if status == 500 {
-                return Err(Error::Api {
-                    code: status,
-                    cause: "Error 500 so no cause provided".to_string(),
                 });
             }
 
@@ -134,7 +134,9 @@ impl HypixelAPI {
 
         let params = [("uuid", uuid.clone())];
 
-        let response = self.call_get_api("/v2/skyblock/profiles", params).await?;
+        let response = self
+            .call_get_api("/v2/skyblock/profiles", params, DEFAULT_DURATION)
+            .await?;
 
         let data: SkyblockProfilesData = response.json().await?;
 
