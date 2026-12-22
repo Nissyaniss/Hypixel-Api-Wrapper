@@ -162,7 +162,7 @@ impl SkyblockPlayer {
         Ok(mining_node)
     }
 
-    /// Checks if the given [`ForgeEntry`] is finished from `now`
+    /// Checks if a [`ForgeEntry`] at the given index is finished from `now`
     ///
     /// # Errors
     ///
@@ -172,11 +172,14 @@ impl SkyblockPlayer {
     /// - [`Self::get_forge_time`] fails
     pub fn is_forge_entry_finished(
         &self,
-        forge_entry: &ForgeEntry,
+        index: u8,
         time_to_forge: SignedDuration,
         now: Timestamp,
     ) -> Result<bool, Error> {
-        let start = Timestamp::from_millisecond(forge_entry.start_time)?;
+        let Some(entry) = self.get_forge_entry(index)? else {
+            return Err(Error::FieldMissing(index.to_string()));
+        };
+        let start = Timestamp::from_millisecond(entry.start_time)?;
         let timestamp = start.checked_add(self.get_forge_time(time_to_forge)?)?;
 
         Ok(now >= timestamp)
@@ -208,5 +211,22 @@ impl SkyblockPlayer {
         };
 
         Ok(time.mul_f64(time_reduction_multiplier))
+    }
+
+    /// Get the [`ForgeEntry`] at a given index. Will return Ok(None) if entry is missing from the processes
+    ///
+    /// # Errors
+    ///
+    /// Return `Err` if [`Self::get_forge_processes`] fails or if [`Self::get_forge_processes`] returns Ok(None)
+    pub fn get_forge_entry(&self, index: u8) -> Result<Option<ForgeEntry>, Error> {
+        let Some(forge_processes) = self.get_forge_processes()? else {
+            return Err(Error::FieldMissing("forge_1".to_string()));
+        };
+
+        let Some(entry) = forge_processes.get(&index.to_string()).cloned() else {
+            return Ok(None);
+        };
+
+        Ok(Some(entry))
     }
 }
