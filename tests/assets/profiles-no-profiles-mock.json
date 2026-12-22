@@ -1,0 +1,75 @@
+{
+  "success": true,
+  "profiles": [
+    {
+      "profile_id": "000000000000000000000000",
+      "cute_name": "Mango",
+      "selected": true,
+      "community_upgrades": {},
+      "members": {
+        "00000000000000000000000000000001": {
+          "player_id": "00000000-0000-0000-0000-000000000001",
+          "forge": {
+            "forge_processes": {
+              "forge_1": {
+                "1": {
+                  "type": "REFINING",
+                  "id": "REFINED_MITHRIL",
+                  "startTime": 1766300000000,
+                  "slot": 1
+                },
+                "2": {
+                  "type": "REFINING",
+                  "id": "REFINED_MITHRIL",
+                  "startTime": 1766200000000,
+                  "slot": 3
+                }
+              }
+            }
+          },
+          "skill_tree": {
+            "nodes": {
+              "mining": {
+                "quick_forge": 20
+              },
+              "mining_2": {
+                "quick_forge": 5
+              },
+              "foraging": {}
+            },
+            "selected_skill_tree_slot": {
+              "mining": 1
+            }
+          }
+        },
+        "00000000000000000000000000000002": {
+          "player_id": "00000000-0000-0000-0000-000000000002",
+          "skill_tree": {
+            "nodes": {
+              "mining": {
+                "quick_forge": 1
+              }
+            },
+            "selected_skill_tree_slot": null
+          }
+        }
+      }
+    },
+    {
+      "profile_id": "000000000000000000000001",
+      "cute_name": "Strawberry",
+      "selected": false,
+      "members": {
+        "00000000000000000000000000000001": {
+          "player_id": "00000000-0000-0000-0000-000000000001",
+          "skill_tree": {
+            "nodes": {
+              "mining": {}
+            },
+            "selected_skill_tree_slot": null
+          }
+        }
+      }
+    }
+  ]
+}

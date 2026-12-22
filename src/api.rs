@@ -160,3 +160,15 @@ impl HypixelAPI {
         )
     }
 }
+
+#[cfg(test)]
+mod new {
+    use crate::HypixelAPI;
+
+    #[test]
+    fn good() {
+        let api = HypixelAPI::new(&"token");
+
+        assert_eq!(api.token, "token");
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "success": true,
+  "profiles": [
+    {
+      "profile_id": "000000000000000000000000",
+      "cute_name": "Lemon",
+      "selected": true,
+      "community_upgrades": {},
+      "members": {
+        "00000000000000000000000000000002": {
+          "player_id": "00000000-0000-0000-0000-000000000002",
+          "skill_tree": {
+            "nodes": {
+              "mining": {
+                "quick_forge": 1
+              }
+            },
+            "selected_skill_tree_slot": null
+          }
+        }
+      }
+    },
+    {
+      "profile_id": "000000000000000000000001",
+      "cute_name": "Mango",
+      "selected": false,
+      "members": {
+        "00000000000000000000000000000001": {
+          "player_id": "00000000-0000-0000-0000-000000000001",
+          "skill_tree": {
+            "nodes": {
+              "mining": {}
+            },
+            "selected_skill_tree_slot": null
+          }
+        }
+      }
+    }
+  ]
+}
