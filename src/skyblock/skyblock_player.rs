@@ -140,7 +140,7 @@ impl SkyblockPlayer {
     /// Return `Err` if [`SkyblockPlayer::skill_tree`] is `None`
     pub fn get_selected_mining_skill_tree(&self) -> Result<HashMap<String, Value>, Error> {
         let Some(skill_trees) = self.skill_tree.clone() else {
-            return Err(Error::FieldMissing("forge".to_string()));
+            return Err(Error::FieldMissing("skill_tree".to_string()));
         };
 
         let selected_skill_tree = skill_trees
