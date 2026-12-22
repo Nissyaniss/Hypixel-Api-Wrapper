@@ -25,7 +25,7 @@ pub struct SkyblockProfile {
     /// If used for getting a specific profile the name must be capitalized
     /// # Example
     ///
-    /// ```rust
+    /// ```text
     /// if player.cute_name == "lemon".to_string() {} // will never be true
     /// if player.cute_name == "Lemon".to_string() {} // will be true if cute_name == "Lemon"
     /// ```
@@ -76,7 +76,7 @@ pub struct SkyblockForgeInfo {
 /// If I come in contact with the problem I will fix it.
 ///
 /// For example, to get to the process 1 of a player in possession of a `forge_1`:
-/// ```rust
+/// ```text
 /// skyblock_forge_processes.get("forge_1").unwrap().get("1").unwrap();
 /// ```
 pub type SkyblockForgeProcesses = HashMap<String, HashMap<String, ForgeEntry>>;
@@ -137,7 +137,7 @@ impl SkyblockPlayer {
     ///
     /// # Errors
     ///
-    /// Return `Err` if [`SkyblockPlayer::client`] is `None`
+    /// Return `Err` if [`SkyblockPlayer::skill_tree`] is `None`
     pub fn get_selected_mining_skill_tree(&self) -> Result<HashMap<String, Value>, Error> {
         let Some(skill_trees) = self.skill_tree.clone() else {
             return Err(Error::FieldMissing("forge".to_string()));
