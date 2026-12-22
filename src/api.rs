@@ -13,9 +13,19 @@ use crate::{
 #[derive(Debug)]
 pub struct HypixelAPI {
     token: String,
+    url: String,
 }
 
-const BASE_URL: &str = "https://api.hypixel.net";
+const DEFAULT_DURATION: Duration = Duration::from_mins(1);
+
+impl Default for HypixelAPI {
+    fn default() -> Self {
+        Self {
+            token: String::default(),
+            url: "https://api.hypixel.net".to_string(),
+        }
+    }
+}
 
 impl HypixelAPI {
     /// New instance of [`HypixelAPI`] \
@@ -24,6 +34,14 @@ impl HypixelAPI {
     pub fn new(token: &impl ToString) -> Self {
         Self {
             token: token.to_string(),
+            ..Default::default()
+        }
+    }
+
+    pub fn new_with_url(token: &impl ToString, url: &impl ToString) -> Self {
+        Self {
+            token: token.to_string(),
+            url: url.to_string(),
         }
     }
 
