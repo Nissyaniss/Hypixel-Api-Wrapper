@@ -70,7 +70,7 @@ impl HypixelAPI {
             path.insert(0, '/');
         }
 
-        let url = Url::parse_with_params(&format!("{BASE_URL}{path}"), params)?;
+        let url = Url::parse_with_params(&format!("{}{path}", self.url), params)?;
         let mut tries = 0;
         let client = Client::new();
         let mut response = client
